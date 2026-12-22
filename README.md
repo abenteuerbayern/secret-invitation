@@ -10,9 +10,9 @@ Live site: https://abenteuerbayern.github.io/secret-invitation/
 
 ## How it runs
 
-1. Each trail solves one word: Secret, Illuminati, Door, Ingolstadt, Eye.
+1. Trails 1 to 4 each solve one word: Secret, Illuminati, Door, Ingolstadt. Trail 5 has no question. That card holds the last puzzle piece.
 2. The host opens `together.html` together with everyone.
-3. The five words must match. Then the five pieces form the eye.
+3. The four words must match. Then the five pieces are dragged together on the board until the picture is whole.
 4. `reveal.html` opens with the invitation and the booking.
 
 Anyone who opens `reveal.html` directly does not see the surprise. Progress lives only in the browser of the device used for the finale.
@@ -53,7 +53,9 @@ If the address changes, run `prepare.py` again and reprint the cards.
 
 - `index.html` starting page, no spoiler
 - `pages/person-1.html` to `person-5.html` the five trails
-- `together.html` words and puzzle
+- `together.html` four words, then the drag-together puzzle
 - `reveal.html` the invitation, locked until the puzzle is laid
 - `host.html` host only
 - `prepare.py` creates the QR codes
+- `make_pieces.py` cuts the eye artwork into the five jigsaw pieces
+- `print/invitation-cards.pdf` the printable cards

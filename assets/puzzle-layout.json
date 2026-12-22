@@ -1,0 +1,46 @@
+{
+  "boardWidth": 1058,
+  "boardHeight": 706,
+  "pieces": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "w": 603,
+      "h": 422,
+      "src": "assets/puzzle-piece-1.png"
+    },
+    {
+      "id": 2,
+      "x": 523,
+      "y": 0,
+      "w": 535,
+      "h": 422,
+      "src": "assets/puzzle-piece-2.png"
+    },
+    {
+      "id": 3,
+      "x": 0,
+      "y": 342,
+      "w": 408,
+      "h": 364,
+      "src": "assets/puzzle-piece-3.png"
+    },
+    {
+      "id": 4,
+      "x": 328,
+      "y": 284,
+      "w": 402,
+      "h": 422,
+      "src": "assets/puzzle-piece-4.png"
+    },
+    {
+      "id": 5,
+      "x": 650,
+      "y": 284,
+      "w": 408,
+      "h": 422,
+      "src": "assets/puzzle-piece-5.png"
+    }
+  ]
+}

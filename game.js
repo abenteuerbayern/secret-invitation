@@ -1,6 +1,7 @@
 (function () {
-  const STORE = "illuminaten_einladung_v2";
-  const FINALE = "illuminaten_finale_v2";
+  const STORE = "illuminaten_einladung_v3";
+  const FINALE = "illuminaten_finale_v3";
+  const SNAP = 28;
 
   const CLUES = {
     1: {
@@ -29,11 +30,14 @@
       answers: ["ingolstadt"],
       hint: "Mary Shelley's student went to university in this Bavarian city on the Danube.",
     },
-    5: {
-      word: "EYE",
-      answers: ["eye", "the eye", "an eye", "auge", "das auge"],
-      hint: "It sits in the middle of a face. And it can blink.",
-    },
+  };
+
+  const NEIGHBORS = {
+    1: [2, 3, 4],
+    2: [1, 4, 5],
+    3: [1, 4],
+    4: [1, 2, 3, 5],
+    5: [2, 4],
   };
 
   function normalize(value) {
@@ -121,7 +125,7 @@
   }
 
   function wordsMatch(values) {
-    return [1, 2, 3, 4, 5].every(function (n) {
+    return [1, 2, 3, 4].every(function (n) {
       const guess = normalize(values[n - 1]);
       return CLUES[n].answers.some(function (answer) {
         return normalize(answer) === guess;
@@ -144,7 +148,7 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      const values = [1, 2, 3, 4, 5].map(function (n) {
+      const values = [1, 2, 3, 4].map(function (n) {
         return document.getElementById("word-" + n).value;
       });
       if (wordsMatch(values)) {
@@ -156,110 +160,383 @@
         setupBoard();
         puzzle.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        setFeedback(feedback, "Those five words do not fit yet. Put them in trail order.", "bad");
+        setFeedback(feedback, "Those four words do not fit yet. Put them in trail order.", "bad");
       }
     });
   }
 
   function setupBoard() {
-    const tray = document.getElementById("tray");
+    const table = document.getElementById("jigsaw");
     const board = document.getElementById("board");
-    const slots = document.getElementById("slots");
+    const tray = document.getElementById("tray");
     const done = document.getElementById("puzzle-done");
     const status = document.getElementById("board-status");
-    if (!tray || !board || !slots || tray.dataset.ready) return;
-    tray.dataset.ready = "1";
+    if (!table || !board || !tray || table.dataset.ready) return;
+    table.dataset.ready = "1";
 
+    fetch("assets/puzzle-layout.json")
+      .then(function (res) {
+        if (!res.ok) throw new Error("layout");
+        return res.json();
+      })
+      .then(function (layout) {
+        startJigsaw(layout, table, board, tray, done, status);
+      })
+      .catch(function () {
+        if (status) status.textContent = "The pieces could not be laid out. Reload the page.";
+      });
+  }
+
+  function startJigsaw(layout, table, board, tray, done, status) {
     const store = readStore();
-    const placed = store.placed || {};
-    let selected = null;
-
-    const order = [3, 1, 5, 2, 4];
-    order.forEach(function (n) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.dataset.piece = String(n);
-      btn.setAttribute("aria-label", "Puzzle piece");
+    const saved = store.jigsaw || {};
+    const pieces = layout.pieces.map(function (spec) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "jigsaw-piece";
+      el.dataset.piece = String(spec.id);
+      el.setAttribute("aria-label", "Puzzle piece " + spec.id);
       const img = document.createElement("img");
-      img.src = "assets/puzzle-piece-" + n + ".png";
+      img.src = spec.src;
       img.alt = "";
-      btn.appendChild(img);
-      tray.appendChild(btn);
+      img.draggable = false;
+      el.appendChild(img);
+      table.appendChild(el);
+      const prior = saved[spec.id] || {};
+      return {
+        id: spec.id,
+        spec: spec,
+        el: el,
+        x: 0,
+        y: 0,
+        locked: Boolean(prior.locked),
+        moved: Boolean(prior.moved),
+        nx: typeof prior.nx === "number" ? prior.nx : null,
+        ny: typeof prior.ny === "number" ? prior.ny : null,
+        group: spec.id,
+      };
     });
 
-    function render() {
-      const used = {};
-      Object.keys(placed).forEach(function (slot) {
-        used[placed[slot]] = true;
+    if (store.puzzleOk) {
+      pieces.forEach(function (piece) {
+        piece.locked = true;
+        piece.moved = true;
       });
-      tray.querySelectorAll("button").forEach(function (btn) {
-        const n = Number(btn.dataset.piece);
-        btn.classList.toggle("used", Boolean(used[n]));
-        btn.classList.toggle("selected", selected === n);
-        btn.disabled = Boolean(used[n]);
+    }
+
+    let drag = null;
+
+    function byId(id) {
+      return pieces.find(function (piece) {
+        return piece.id === id;
       });
-      board.querySelectorAll("img[data-piece]").forEach(function (img) {
-        const n = Number(img.dataset.piece);
-        const slot = Object.keys(placed).find(function (key) {
-          return Number(placed[key]) === n;
-        });
-        img.hidden = !slot;
+    }
+
+    function groupOf(id) {
+      const root = byId(id).group;
+      return pieces.filter(function (piece) {
+        return piece.group === root;
       });
-      slots.querySelectorAll("button").forEach(function (btn) {
-        btn.classList.toggle("filled", Boolean(placed[btn.dataset.slot]));
+    }
+
+    function metrics() {
+      const tableBox = table.getBoundingClientRect();
+      const boardBox = board.getBoundingClientRect();
+      return {
+        scale: boardBox.width / layout.boardWidth,
+        boardLeft: boardBox.left - tableBox.left,
+        boardTop: boardBox.top - tableBox.top,
+        boardWidth: boardBox.width,
+        boardHeight: boardBox.height,
+        tableWidth: tableBox.width,
+        tableHeight: Math.max(tableBox.height, 1),
+      };
+    }
+
+    function homeOf(piece, m) {
+      return {
+        x: m.boardLeft + piece.spec.x * m.scale,
+        y: m.boardTop + piece.spec.y * m.scale,
+      };
+    }
+
+    function trayScale(m) {
+      const tallest = Math.max.apply(null, pieces.map(function (piece) {
+        return piece.spec.h;
+      }));
+      return Math.min(m.scale, 128 / tallest);
+    }
+
+    function pieceScale(piece, m) {
+      return piece.locked || piece.moved ? m.scale : trayScale(m);
+    }
+
+    function placeEl(piece, m) {
+      const scale = pieceScale(piece, m);
+      piece.el.style.width = piece.spec.w * scale + "px";
+      piece.el.style.height = piece.spec.h * scale + "px";
+      piece.el.style.transform = "translate(" + piece.x + "px, " + piece.y + "px)";
+      piece.el.classList.toggle("locked", piece.locked);
+      piece.el.classList.toggle("dragging", Boolean(drag && drag.ids.indexOf(piece.id) !== -1));
+      piece.el.style.zIndex = piece.locked ? "2" : drag && drag.ids.indexOf(piece.id) !== -1 ? "8" : "4";
+    }
+
+    function save() {
+      const m = metrics();
+      const next = {};
+      pieces.forEach(function (piece) {
+        next[piece.id] = {
+          nx: piece.x / m.tableWidth,
+          ny: piece.y / m.tableHeight,
+          locked: piece.locked,
+          moved: piece.moved,
+        };
       });
-      const complete = [1, 2, 3, 4, 5].every(function (n) {
-        return Number(placed[n]) === n;
+      store.jigsaw = next;
+      writeStore(store);
+    }
+
+    function finishIfReady() {
+      const complete = pieces.every(function (piece) {
+        return piece.locked;
       });
       if (complete) {
-        store.placed = placed;
         store.puzzleOk = true;
         writeStore(store);
         localStorage.setItem(FINALE, "open");
         if (done) done.hidden = false;
         if (status) status.textContent = "The picture is whole. The eye looks back.";
       } else if (status) {
-        const count = Object.keys(placed).length;
+        const count = pieces.filter(function (piece) {
+          return piece.locked;
+        }).length;
         status.textContent = count
-          ? count + " of 5 pieces are in place."
-          : "Choose a piece, then tap its place.";
+          ? count + " of 5 pieces have clicked in."
+          : "Drag a piece. If it fits, it clicks into place.";
       }
     }
 
-    tray.addEventListener("click", function (event) {
-      const btn = event.target.closest("button");
-      if (!btn || btn.disabled) return;
-      selected = Number(btn.dataset.piece);
-      render();
-    });
+    function layoutTray(m) {
+      const loose = pieces.filter(function (piece) {
+        return !piece.locked && !piece.moved;
+      });
+      const order = [4, 1, 5, 2, 3];
+      loose.sort(function (a, b) {
+        return order.indexOf(a.id) - order.indexOf(b.id);
+      });
+      const trayTop = m.boardTop + m.boardHeight + 16;
+      const gap = 10;
+      const scale = trayScale(m);
+      let x = 8;
+      let y = trayTop;
+      let rowH = 0;
+      const maxW = m.tableWidth - 8;
+      loose.forEach(function (piece) {
+        const w = piece.spec.w * scale;
+        const h = piece.spec.h * scale;
+        if (x > 8 && x + w > maxW) {
+          x = 8;
+          y += rowH + gap;
+          rowH = 0;
+        }
+        piece.x = x;
+        piece.y = y;
+        x += w + gap;
+        rowH = Math.max(rowH, h);
+      });
+      const trayHeight = loose.length ? Math.max(150, y + rowH - trayTop + 18) : 0;
+      tray.hidden = loose.length === 0;
+      tray.style.top = trayTop + "px";
+      tray.style.height = trayHeight + "px";
+      table.style.height = (loose.length ? trayTop + trayHeight : m.boardTop + m.boardHeight) + "px";
+    }
 
-    slots.addEventListener("click", function (event) {
-      const btn = event.target.closest("button");
-      if (!btn || !selected) {
-        if (status && !selected) status.textContent = "Tap a piece below first.";
-        return;
-      }
-      const slot = Number(btn.dataset.slot);
-      if (placed[slot]) return;
-      if (selected !== slot) {
-        selected = null;
-        render();
-        if (status) status.textContent = "That piece does not belong in this place.";
-        return;
-      }
-      placed[slot] = selected;
-      store.placed = placed;
-      writeStore(store);
-      selected = null;
-      render();
-    });
-
-    if (store.puzzleOk) {
-      [1, 2, 3, 4, 5].forEach(function (n) {
-        placed[n] = n;
+    function rebuildGroups() {
+      pieces.forEach(function (piece) {
+        piece.group = piece.id;
+      });
+      const m = metrics();
+      pieces.forEach(function (a) {
+        NEIGHBORS[a.id].forEach(function (otherId) {
+          if (otherId < a.id) return;
+          const b = byId(otherId);
+          if (fitsTogether(a, b, m)) joinGroups(a.group, b.group);
+        });
       });
     }
-    render();
+
+    function fitsTogether(a, b, m) {
+      const wantX = (b.spec.x - a.spec.x) * m.scale;
+      const wantY = (b.spec.y - a.spec.y) * m.scale;
+      return Math.hypot(b.x - a.x - wantX, b.y - a.y - wantY) <= SNAP;
+    }
+
+    function joinGroups(keep, drop) {
+      if (keep === drop) return;
+      pieces.forEach(function (piece) {
+        if (piece.group === drop) piece.group = keep;
+      });
+    }
+
+    function shiftGroup(groupId, dx, dy) {
+      pieces.forEach(function (piece) {
+        if (piece.group !== groupId) return;
+        piece.x += dx;
+        piece.y += dy;
+      });
+    }
+
+    function render() {
+      const m = metrics();
+      pieces.forEach(function (piece) {
+        if (piece.locked) {
+          const home = homeOf(piece, m);
+          piece.x = home.x;
+          piece.y = home.y;
+        }
+        placeEl(piece, m);
+      });
+      finishIfReady();
+    }
+
+    function restoreOrTray() {
+      layoutTray(metrics());
+      const m = metrics();
+      pieces.forEach(function (piece) {
+        if (piece.locked) {
+          const home = homeOf(piece, m);
+          piece.x = home.x;
+          piece.y = home.y;
+          return;
+        }
+        if (piece.moved && piece.nx !== null && piece.ny !== null) {
+          piece.x = piece.nx * m.tableWidth;
+          piece.y = piece.ny * m.tableHeight;
+        }
+      });
+      rebuildGroups();
+      render();
+    }
+
+    function trySnap(movingIds) {
+      const m = metrics();
+      const moving = movingIds.map(byId);
+      const root = moving[0].group;
+
+      moving.forEach(function (piece) {
+        const home = homeOf(piece, m);
+        if (Math.hypot(piece.x - home.x, piece.y - home.y) <= SNAP) {
+          shiftGroup(root, home.x - piece.x, home.y - piece.y);
+          groupOf(root).forEach(function (member) {
+            member.locked = true;
+            member.moved = true;
+          });
+        }
+      });
+
+      if (moving[0].locked) return true;
+
+      let joined = false;
+      moving.forEach(function (piece) {
+        NEIGHBORS[piece.id].forEach(function (otherId) {
+          const other = byId(otherId);
+          if (other.group === piece.group) return;
+          if (!fitsTogether(piece, other, m)) return;
+          const wantX = (other.spec.x - piece.spec.x) * m.scale;
+          const wantY = (other.spec.y - piece.spec.y) * m.scale;
+          if (other.locked) {
+            shiftGroup(piece.group, other.x - wantX - piece.x, other.y - wantY - piece.y);
+            groupOf(piece.group).forEach(function (member) {
+              member.locked = true;
+              member.moved = true;
+            });
+          } else {
+            shiftGroup(piece.group, other.x - wantX - piece.x, other.y - wantY - piece.y);
+            joinGroups(other.group, piece.group);
+          }
+          joined = true;
+        });
+      });
+      return joined;
+    }
+
+    pieces.forEach(function (piece) {
+      piece.el.addEventListener("pointerdown", function (event) {
+        if (piece.locked || drag) return;
+        event.preventDefault();
+        try {
+          piece.el.setPointerCapture(event.pointerId);
+        } catch (err) {
+          /* Some browsers reject capture for a pointer that is already gone. */
+        }
+        if (!piece.moved) {
+          const m = metrics();
+          const box = piece.el.getBoundingClientRect();
+          const relX = box.width ? (event.clientX - box.left) / box.width : 0.5;
+          const relY = box.height ? (event.clientY - box.top) / box.height : 0.5;
+          const tableBox = table.getBoundingClientRect();
+          piece.moved = true;
+          piece.x = event.clientX - tableBox.left - relX * piece.spec.w * m.scale;
+          piece.y = event.clientY - tableBox.top - relY * piece.spec.h * m.scale;
+        }
+        const members = groupOf(piece.id);
+        drag = {
+          ids: members.map(function (member) {
+            return member.id;
+          }),
+          pointer: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          origins: members.map(function (member) {
+            return { id: member.id, x: member.x, y: member.y };
+          }),
+        };
+        members.forEach(function (member) {
+          member.moved = true;
+        });
+        render();
+      });
+
+      piece.el.addEventListener("pointermove", function (event) {
+        if (!drag || drag.pointer !== event.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        drag.origins.forEach(function (origin) {
+          const member = byId(origin.id);
+          member.x = origin.x + dx;
+          member.y = origin.y + dy;
+        });
+        const m = metrics();
+        drag.ids.forEach(function (id) {
+          placeEl(byId(id), m);
+        });
+      });
+
+      function endDrag(event) {
+        if (!drag || drag.pointer !== event.pointerId) return;
+        const ids = drag.ids;
+        drag = null;
+        const snapped = trySnap(ids);
+        render();
+        save();
+        if (status && !store.puzzleOk) {
+          status.textContent = snapped
+            ? "That piece clicked in."
+            : "Not yet. Move it until the edges meet.";
+        }
+        if (store.puzzleOk) finishIfReady();
+      }
+
+      piece.el.addEventListener("pointerup", endDrag);
+      piece.el.addEventListener("pointercancel", endDrag);
+    });
+
+    window.addEventListener("resize", function () {
+      if (drag) return;
+      restoreOrTray();
+    });
+
+    restoreOrTray();
   }
 
   function initReveal() {
@@ -283,6 +560,8 @@
     reset.addEventListener("click", function () {
       localStorage.removeItem(STORE);
       localStorage.removeItem(FINALE);
+      localStorage.removeItem("illuminaten_einladung_v2");
+      localStorage.removeItem("illuminaten_finale_v2");
       const note = document.getElementById("reset-note");
       if (note) note.hidden = false;
     });

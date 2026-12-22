@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Host card – print sheet</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f3f1ea; color: #1a1c1a; }
+    h1, p { color: #1a1c1a; }
+    .brand { color: #1f8a52; }
+    .card {
+      max-width: 360px;
+      margin: 24px auto;
+      padding: 28px 22px;
+      border: 1.5px dashed #8a8680;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+    }
+    .card img {
+      width: 180px;
+      height: 180px;
+      display: block;
+      margin: 12px auto;
+      image-rendering: pixelated;
+    }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Host card</div>
+    <h1>Open only when everyone is here</h1>
+    <p class="no-print">Keep this card. Do not hand it out with the five trails.</p>
+    <article class="card">
+      <h2>The last door</h2>
+      <p>When all five have their clues, scan this code together.</p>
+      <img src="qr-codes/together-qr.png" alt="QR code for the last door" onerror="this.outerHTML='<p>QR missing. Run prepare.py first.</p>'">
+      <b>Four words. Five pieces.</b>
+    </article>
+  </main>
+</body>
+</html>

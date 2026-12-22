@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101210">
+  <title>Trail 1 – A secret invitation</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../game.js" defer></script>
+</head>
+<body data-page="person" data-person="1">
+  <main class="wrap">
+    <div class="brand">Your personal trail · 1 of 5</div>
+    <section class="hero">
+      <div class="eyemark">Fragment 1</div>
+      <h1>The left edge</h1>
+      <p>You hold the start of the picture. You cannot see the rest yet. That is on purpose.</p>
+      <div class="board">
+        <img src="../assets/puzzle-piece-1.png" alt="Your puzzle piece, the left edge of the secret picture">
+      </div>
+      <div class="clue">
+        <strong>Your clue</strong>
+        <p>I am always there when someone wants to see. In this game I give away more than I show at first glance.</p>
+        <p class="question">Which symbol is looking at you?</p>
+      </div>
+      <form id="answer-form">
+        <label for="answer">Your answer</label>
+        <input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button class="btn" type="submit">Check answer</button>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+      <div id="solved" class="solved" hidden>
+        <p>Your word. Tell the others only when you are together.</p>
+        <p class="word" id="codeword"></p>
+        <p class="note">The host opens the last door when all five of you are there.</p>
+      </div>
+    </section>
+    <footer>Only one part of the whole.</footer>
+  </main>
+</body>
+</html>

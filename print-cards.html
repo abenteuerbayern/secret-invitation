@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>QR cards – print sheet</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f3f1ea; color: #1a1c1a; }
+    .wrap { width: min(900px, 100%); }
+    .brand { color: #1f8a52; }
+    h1, h2, p { color: #1a1c1a; }
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      break-inside: avoid;
+      min-height: 240px;
+      padding: 18px 16px;
+      border: 1.5px dashed #8a8680;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+    }
+    .card h2 { margin-bottom: 6px; color: #1f8a52; font-size: 22px; }
+    .card p { color: #333; font-size: 14px; }
+    .card img {
+      width: 148px;
+      height: 148px;
+      margin: 8px auto;
+      display: block;
+      image-rendering: pixelated;
+    }
+    .missing {
+      width: 148px;
+      height: 148px;
+      margin: 8px auto;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #888;
+      color: #666;
+      font-size: 12px;
+    }
+    @media print {
+      body { background: #fff; }
+      .wrap { width: 100%; padding: 0; }
+      .no-print { display: none; }
+      .cards { gap: 8px; }
+    }
+    @media (max-width: 640px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Five trails · print sheet</div>
+    <h1>Personal riddle cards</h1>
+    <p class="no-print">Cut the cards out and give each person only their own. The words are not printed on the cards.</p>
+    <div class="cards">
+      <article class="card">
+        <h2>Trail 1</h2>
+        <p>Scan the code. Solve your clue alone. Keep the word until you are together.</p>
+        <img src="qr-codes/person-1-qr.png" alt="QR code for trail 1" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'QR missing'}))">
+        <b>Fragment 1 of 5</b>
+      </article>
+      <article class="card">
+        <h2>Trail 2</h2>
+        <p>Scan the code. Solve your clue alone. Keep the word until you are together.</p>
+        <img src="qr-codes/person-2-qr.png" alt="QR code for trail 2" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'QR missing'}))">
+        <b>Fragment 2 of 5</b>
+      </article>
+      <article class="card">
+        <h2>Trail 3</h2>
+        <p>Scan the code. Solve your clue alone. Keep the word until you are together.</p>
+        <img src="qr-codes/person-3-qr.png" alt="QR code for trail 3" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'QR missing'}))">
+        <b>Fragment 3 of 5</b>
+      </article>
+      <article class="card">
+        <h2>Trail 4</h2>
+        <p>Scan the code. Solve your clue alone. Keep the word until you are together.</p>
+        <img src="qr-codes/person-4-qr.png" alt="QR code for trail 4" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'QR missing'}))">
+        <b>Fragment 4 of 5</b>
+      </article>
+      <article class="card">
+        <h2>Trail 5</h2>
+        <p>Scan the code. You have no word, only the last piece. Keep it until everyone is at the table.</p>
+        <img src="qr-codes/person-5-qr.png" alt="QR code for trail 5" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'QR missing'}))">
+        <b>Fragment 5 of 5</b>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

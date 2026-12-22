@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101210">
+  <title>Trail 2 – A secret invitation</title>
+  <link rel="icon" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../game.js" defer></script>
+</head>
+<body data-page="person" data-person="2">
+  <main class="wrap">
+    <div class="brand">Your personal trail · 2 of 5</div>
+    <section class="hero">
+      <div class="eyemark">Fragment 2</div>
+      <h1>A thought in the dark</h1>
+      <p>Your piece sits beside the edge. On its own it is not yet a picture.</p>
+      <div class="board">
+        <img src="../assets/puzzle-piece-2.png" alt="Your puzzle piece, the second fragment of the secret picture">
+      </div>
+      <div class="clue">
+        <strong>Your clue</strong>
+        <p>Some people wanted knowledge, insight, and light. Their name sounds like a conspiracy. And it fits this riddle.</p>
+        <p class="question">Which secret society is meant?</p>
+      </div>
+      <form id="answer-form">
+        <label for="answer">Your answer</label>
+        <input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button class="btn" type="submit">Check answer</button>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+      <div id="solved" class="solved" hidden>
+        <p>Your word. Tell the others only when you are together.</p>
+        <p class="word" id="codeword"></p>
+        <p class="note">The host opens the last door when all five of you are there.</p>
+      </div>
+    </section>
+    <footer>Only one part of the whole.</footer>
+  </main>
+</body>
+</html>

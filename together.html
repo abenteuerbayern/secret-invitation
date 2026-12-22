@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101210">
+  <title>The last door</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body data-page="together">
+  <main class="wrap">
+    <div class="brand">The shared finale</div>
+    <section class="hero">
+      <div class="eyemark">Only all five</div>
+      <h1>Put the words together.</h1>
+      <p>Trails 1 to 4 each have a word. Trail 5 has the last piece. Enter the four words in trail order.</p>
+
+      <form id="words-form" class="grid-words">
+        <label for="word-1">Word from trail 1</label>
+        <input id="word-1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="word-2">Word from trail 2</label>
+        <input id="word-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="word-3">Word from trail 3</label>
+        <input id="word-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <label for="word-4">Word from trail 4</label>
+        <input id="word-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button class="btn" type="submit">Check the words</button>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+
+      <div id="puzzle-stage" hidden>
+        <h2>Now the picture.</h2>
+        <p>Tap a piece, then tap the place where it belongs.</p>
+        <div class="board" id="board">
+          <img data-piece="1" src="assets/puzzle-piece-1.png" alt="" hidden>
+          <img data-piece="2" src="assets/puzzle-piece-2.png" alt="" hidden>
+          <img data-piece="3" src="assets/puzzle-piece-3.png" alt="" hidden>
+          <img data-piece="4" src="assets/puzzle-piece-4.png" alt="" hidden>
+          <img data-piece="5" src="assets/puzzle-piece-5.png" alt="" hidden>
+          <div class="slots" id="slots">
+            <button type="button" data-slot="1" aria-label="Left place"></button>
+            <button type="button" data-slot="2" aria-label="Place left of centre"></button>
+            <button type="button" data-slot="3" aria-label="Centre place"></button>
+            <button type="button" data-slot="4" aria-label="Place right of centre"></button>
+            <button type="button" data-slot="5" aria-label="Right place"></button>
+          </div>
+        </div>
+        <div class="tray" id="tray" aria-label="Puzzle pieces"></div>
+        <p id="board-status" class="note" role="status"></p>
+        <div id="puzzle-done" hidden>
+          <a class="btn" href="reveal.html">Open the secret</a>
+        </div>
+      </div>
+    </section>
+    <footer>Five pieces. One table. One door.</footer>
+  </main>
+</body>
+</html>

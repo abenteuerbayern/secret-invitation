@@ -16,18 +16,26 @@
     <section class="hero">
       <div class="eyemark">Fragment 5</div>
       <h1>The right edge</h1>
-      <p>You have the last piece. There is no word for you. Your job is a different one.</p>
+      <p>You have the last piece. The word that belongs with the first card is yours to find.</p>
       <div class="board">
-        <img src="../assets/puzzle-piece-5.png" alt="Your puzzle piece, the right edge of the secret picture">
+        <img src="../assets/puzzle-piece-5.png" alt="Your puzzle piece, the right edge of the picture">
       </div>
       <div class="clue">
         <strong>Your clue</strong>
-        <p>On its own, every piece is only a scrap. The other four each carry a word. You carry the ending.</p>
-        <p class="question">What is the picture missing while you are apart?</p>
+        <p>I am always there when someone wants to see. In this game I give away more than I show at first glance.</p>
+        <p class="question">Which symbol is looking at you?</p>
       </div>
-      <p>Tell the others only this: my piece is the last one. The rest can wait until everyone is at the table.</p>
-      <button class="btn" id="keep-piece" type="button">I will keep my piece</button>
-      <p id="kept-note" class="note" hidden>Good. The host opens the last card when the five of you are together.</p>
+      <form id="answer-form">
+        <label for="answer">Your answer</label>
+        <input id="answer" name="answer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button class="btn" type="submit">Check answer</button>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+      <div id="solved" class="solved" hidden>
+        <p>Your word. Tell the others only when you are together.</p>
+        <p class="word" id="codeword"></p>
+        <p class="note">The host opens the last door when all five of you are there.</p>
+      </div>
     </section>
     <footer>Only one part of the whole.</footer>
   </main>

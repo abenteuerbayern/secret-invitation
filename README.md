@@ -1,6 +1,6 @@
 # Secret invitation: five trails
 
-A short puzzle for five people. Each person scans their own card, solves one clue, and keeps a puzzle piece. Only when everyone is together does the host card open the last door. Behind it is the invitation to Escape Room Illuminati at Puzzle Escape Room Ingolstadt.
+A short puzzle for five people. Each person scans their own card, solves one clue, and keeps a puzzle piece. Only when everyone is together does the host card open the last door. Behind it is the invitation.
 
 The pages are in English and built for a phone. Search engines are asked not to index them.
 
@@ -10,11 +10,10 @@ Live site: https://abenteuerbayern.github.io/secret-invitation/
 
 ## How it runs
 
-1. Trails 1 to 4 each solve one word: Eye, Illuminati, Escape Room, Ingolstadt.
-2. Trail 5 has no word, only the last piece.
-3. The host opens `together.html` together with everyone.
-4. The four words must match. Then the five pieces form the eye.
-5. `reveal.html` opens with the invitation and the booking.
+1. Each trail solves one word: Secret, Illuminati, Door, Ingolstadt, Eye.
+2. The host opens `together.html` together with everyone.
+3. The five words must match. Then the five pieces form the eye.
+4. `reveal.html` opens with the invitation and the booking.
 
 Anyone who opens `reveal.html` directly does not see the surprise. Progress lives only in the browser of the device used for the finale.
 

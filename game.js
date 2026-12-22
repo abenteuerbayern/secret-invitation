@@ -1,12 +1,12 @@
 (function () {
-  const STORE = "illuminaten_einladung_v1";
-  const FINALE = "illuminaten_finale_v1";
+  const STORE = "illuminaten_einladung_v2";
+  const FINALE = "illuminaten_finale_v2";
 
   const CLUES = {
     1: {
-      word: "EYE",
-      answers: ["eye", "the eye", "an eye", "auge", "das auge"],
-      hint: "It sits in the middle of a face. And it can blink.",
+      word: "SECRET",
+      answers: ["secret", "a secret", "the secret", "secrets"],
+      hint: "It is something you are not meant to know yet. The word starts with S.",
     },
     2: {
       word: "ILLUMINATI",
@@ -20,23 +20,19 @@
       hint: "The name starts with I. The order was banned in Bavaria in the 18th century.",
     },
     3: {
-      word: "ESCAPE ROOM",
-      answers: [
-        "escape room",
-        "escaperoom",
-        "escape-room",
-        "an escape room",
-        "escape",
-        "live escape",
-        "live escape game",
-        "exit game",
-      ],
-      hint: "Not a cinema. You are inside the room, and the door opens only after the puzzles are solved.",
+      word: "DOOR",
+      answers: ["door", "the door", "a door", "doors"],
+      hint: "It has a handle. It stays shut until someone opens it.",
     },
     4: {
       word: "INGOLSTADT",
       answers: ["ingolstadt"],
-      hint: "Not Munich, and not Regensburg. The city lies on the Danube.",
+      hint: "Mary Shelley's student went to university in this Bavarian city on the Danube.",
+    },
+    5: {
+      word: "EYE",
+      answers: ["eye", "the eye", "an eye", "auge", "das auge"],
+      hint: "It sits in the middle of a face. And it can blink.",
     },
   };
 
@@ -87,24 +83,7 @@
       if (form) form.hidden = true;
     }
 
-    if (!clue) {
-      const keep = document.getElementById("keep-piece");
-      if (keep) {
-        keep.addEventListener("click", function () {
-          store.kept5 = true;
-          writeStore(store);
-          const note = document.getElementById("kept-note");
-          if (note) note.hidden = false;
-          keep.hidden = true;
-        });
-        if (store.kept5) {
-          const note = document.getElementById("kept-note");
-          if (note) note.hidden = false;
-          keep.hidden = true;
-        }
-      }
-      return;
-    }
+    if (!clue) return;
 
     if (store["solved" + person]) showSolved();
 
@@ -142,7 +121,7 @@
   }
 
   function wordsMatch(values) {
-    return [1, 2, 3, 4].every(function (n) {
+    return [1, 2, 3, 4, 5].every(function (n) {
       const guess = normalize(values[n - 1]);
       return CLUES[n].answers.some(function (answer) {
         return normalize(answer) === guess;
@@ -165,7 +144,7 @@
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      const values = [1, 2, 3, 4].map(function (n) {
+      const values = [1, 2, 3, 4, 5].map(function (n) {
         return document.getElementById("word-" + n).value;
       });
       if (wordsMatch(values)) {
@@ -177,7 +156,7 @@
         setupBoard();
         puzzle.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
-        setFeedback(feedback, "Those four words do not fit yet. Put them in trail order.", "bad");
+        setFeedback(feedback, "Those five words do not fit yet. Put them in trail order.", "bad");
       }
     });
   }

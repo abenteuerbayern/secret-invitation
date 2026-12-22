@@ -6,6 +6,8 @@ The pages are in English and built for a phone. Search engines are asked not to 
 
 The host page `host.html` stays off the public site, so the answer key is not sitting on a guessable address. Use it locally.
 
+Live site: https://abenteuerbayern.github.io/secret-invitation/
+
 ## How it runs
 
 1. Trails 1 to 4 each solve one word: Eye, Illuminati, Escape Room, Ingolstadt.
@@ -31,7 +33,7 @@ A QR code needs an address the guests' phones can reach. `127.0.0.1` is not enou
 
 ```bash
 python3 -m pip install "qrcode[pil]"
-python3 prepare.py https://YOUR-ADDRESS
+python3 prepare.py https://abenteuerbayern.github.io/secret-invitation
 ```
 
 The six PNG files then land in `qr-codes/`. Print:
